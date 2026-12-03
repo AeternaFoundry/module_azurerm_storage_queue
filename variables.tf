@@ -13,6 +13,14 @@ EOT
     storage_account_id = string
     metadata           = optional(map(string))
   }))
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.storage_queues : (
+        (can(regex("^[a-z0-9-]+$", v.name))) && (!can(regex("^-", v.name))) && (!can(regex("-$", v.name))) && (length(v.name) >= 3 && length(v.name) <= 63)
+      )
+    ])
+    error_message = "all of: only lowercase alphanumeric characters and hyphens allowed; cannot start with a hyphen; cannot end with a hyphen; must be between 3 and 63 characters"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
